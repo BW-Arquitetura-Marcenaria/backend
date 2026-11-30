@@ -86,11 +86,19 @@ public class AssinaturaContratoService {
                     .build());
         }
 
-        clicksignClient.activateEnvelope(envelopeId);
-        assinatura.setStatus(StatusAssinatura.ENVIADO);
-
         AssinaturaContrato salva = assinaturaContratoRepository.save(assinatura);
-        log.info("Contrato do projeto {} enviado com sucesso - envelopeId: {}", projetoId, envelopeId);
+
+        clicksignClient.activateEnvelope(envelopeId);
+        clicksignClient.notifyEnvelope(envelopeId);
+
+        salva.setStatus(StatusAssinatura.ENVIADO);
+
+        log.info(
+                "Contrato do projeto {} enviado para assinatura - envelopeId: {}",
+                projetoId,
+                envelopeId
+        );
+
         return salva;
     }
 
@@ -120,9 +128,16 @@ public class AssinaturaContratoService {
 
         String evento = eventoClicksign == null ? "" : eventoClicksign.toLowerCase(Locale.ROOT);
 
-        if (signerId != null && !signerId.isBlank() && evento.contains("sign")) {
-            assinaturaSignatarioRepository.findBySignerId(signerId)
-                    .ifPresent(signatario -> signatario.setStatus(StatusSignatario.ASSINADO));
+        if ("sign".equals(evento) && signerId != null && !signerId.isBlank()) {
+            assinaturaSignatarioRepository
+                    .findBySignerIdAndAssinatura(signerId, assinatura)
+                    .ifPresentOrElse(
+                            signatario -> signatario.setStatus(StatusSignatario.ASSINADO),
+                            () -> log.warn(
+                                    "Signatário {} não encontrado na assinatura {}",
+                                    signerId, assinatura.getId()
+                            )
+                    );
         }
 
         switch (evento) {
