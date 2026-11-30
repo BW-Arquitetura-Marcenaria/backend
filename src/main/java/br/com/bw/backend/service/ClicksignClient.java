@@ -2,9 +2,6 @@ package br.com.bw.backend.service;
 
 import br.com.bw.backend.config.ClicksignProperties;
 import br.com.bw.backend.exception.ClicksignIntegrationException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -12,6 +9,9 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.function.Supplier;
 
@@ -23,10 +23,12 @@ public class ClicksignClient {
     private static final MediaType JSON_API = MediaType.parseMediaType("application/vnd.api+json");
 
     private final ClicksignProperties properties;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
     public String createEnvelope(String name) {
         ObjectNode body = resource("envelopes", objectMapper.createObjectNode().put("name", name));
+        log.info("Payload enviado para criação do envelope: {}",
+                body.toPrettyString());
         JsonNode response = post("/envelopes", body, "create envelope");
         return extractId(response);
     }
@@ -98,6 +100,20 @@ public class ClicksignClient {
         post("/envelopes/%s/requirements".formatted(envelopeId), wrap(data), "add requirement to envelope " + envelopeId);
     }
 
+    public void notifyEnvelope(String envelopeId) {
+        ObjectNode attributes = objectMapper.createObjectNode();
+
+        ObjectNode data = objectMapper.createObjectNode()
+                .put("type", "notifications")
+                .set("attributes", attributes);
+
+        post(
+                "/envelopes/%s/notifications".formatted(envelopeId),
+                wrap(data),
+                "notify signers of envelope " + envelopeId
+        );
+    }
+
     private ObjectNode relationships(String documentId, String signerId) {
         ObjectNode relationships = objectMapper.createObjectNode();
         relationships.set("document", wrap(reference("documents", documentId)));
@@ -130,12 +146,66 @@ public class ClicksignClient {
     }
 
     private JsonNode post(String uri, ObjectNode body, String operation) {
-        return execute(() -> restClient().post().uri(uri).body(body).retrieve().body(JsonNode.class), operation);
+        try {
+            String json = objectMapper.writeValueAsString(body);
+
+            log.info("Clicksign request - operation: {}, uri: {}, payload: {}",
+                    operation, uri, json);
+
+            return execute(
+                    () -> restClient()
+                            .post()
+                            .uri(uri)
+                            .contentType(JSON_API)
+                            .accept(JSON_API)
+                            .body(json)
+                            .retrieve()
+                            .body(JsonNode.class),
+                    operation
+            );
+
+        } catch (Exception e) {
+            if (e instanceof ClicksignIntegrationException exception) {
+                throw exception;
+            }
+
+            throw new ClicksignIntegrationException(
+                    "Failed to serialize or send request to Clicksign", e
+            );
+        }
     }
 
+
     private JsonNode patch(String uri, ObjectNode body, String operation) {
-        return execute(() -> restClient().patch().uri(uri).body(body).retrieve().body(JsonNode.class), operation);
+        try {
+            String json = objectMapper.writeValueAsString(body);
+
+            log.info("Clicksign request - operation: {}, uri: {}, payload: {}",
+                    operation, uri, json);
+
+            return execute(
+                    () -> restClient()
+                            .patch()
+                            .uri(uri)
+                            .contentType(JSON_API)
+                            .accept(JSON_API)
+                            .body(json)
+                            .retrieve()
+                            .body(JsonNode.class),
+                    operation
+            );
+
+        } catch (Exception e) {
+            if (e instanceof ClicksignIntegrationException exception) {
+                throw exception;
+            }
+
+            throw new ClicksignIntegrationException(
+                    "Failed to serialize or send request to Clicksign", e
+            );
+        }
     }
+
 
     private JsonNode execute(Supplier<JsonNode> call, String operation) {
         try {
