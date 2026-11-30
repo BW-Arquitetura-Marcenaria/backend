@@ -2,8 +2,6 @@ package br.com.bw.backend.controller;
 
 import br.com.bw.backend.config.ClicksignProperties;
 import br.com.bw.backend.service.AssinaturaContratoService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -13,16 +11,18 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.InvalidKeyException;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
+import java.util.HexFormat;
 
 @RestController
 @RequestMapping("/v1/api/webhooks/clicksign")
@@ -35,7 +35,7 @@ public class ClicksignWebhookController {
 
     private final AssinaturaContratoService assinaturaContratoService;
     private final ClicksignProperties properties;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
     @PostMapping
     @Operation(
@@ -48,20 +48,26 @@ public class ClicksignWebhookController {
             @ApiResponse(responseCode = "401", description = "Assinatura HMAC ausente ou inválida")
     })
     public ResponseEntity<Void> receive(
-            @RequestBody String corpo,
+            @RequestBody byte[] corpo,
             @RequestHeader(value = HEADER_HMAC, required = false) String assinaturaHmac,
             HttpServletRequest request) {
+
+        log.info("Webhook Clicksign recebido");
 
         if (!isSignatureValid(corpo, assinaturaHmac)) {
             log.warn("Webhook da Clicksign com assinatura HMAC inválida recebido de {}", request.getRemoteAddr());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
+        log.info("Assinatura do webhook validada com sucesso");
+
         try {
             JsonNode raiz = objectMapper.readTree(corpo);
             String nomeEvento = raiz.path("event").path("name").asText(null);
             String documentId = raiz.path("document").path("key").asText(null);
             String signerId = raiz.path("event").path("data").path("signer").path("key").asText(null);
+
+            log.info("Payload recebido da Clicksign: {}", corpo);
 
             assinaturaContratoService.processWebhookEvent(documentId, nomeEvento, signerId);
         } catch (Exception e) {
@@ -72,37 +78,50 @@ public class ClicksignWebhookController {
         return ResponseEntity.ok().build();
     }
 
-    private boolean isSignatureValid(String corpo, String assinaturaRecebida) {
+    private boolean isSignatureValid(byte[] corpo, String assinaturaRecebida) {
         String secret = properties.getWebhookSecret();
+
         if (secret == null || secret.isBlank()) {
             return false;
         }
+
         if (assinaturaRecebida == null || assinaturaRecebida.isBlank()) {
             return false;
         }
 
-        String esperada = computeHmac(corpo, secret);
-        String recebida = assinaturaRecebida.startsWith("sha256=")
-                ? assinaturaRecebida.substring("sha256=".length())
-                : assinaturaRecebida;
+        byte[] hmac = computeHmac(corpo, secret);
 
-        return MessageDigest.isEqual(
-                esperada.getBytes(StandardCharsets.UTF_8),
-                recebida.getBytes(StandardCharsets.UTF_8));
+        String recebida = assinaturaRecebida.trim();
+
+        if (recebida.startsWith("sha256=")) {
+            recebida = recebida.substring("sha256=".length());
+        }
+
+        String esperadaHex = HexFormat.of().formatHex(hmac);
+        String esperadaBase64 = Base64.getEncoder().encodeToString(hmac);
+
+        boolean bateHex = MessageDigest.isEqual(
+                esperadaHex.getBytes(StandardCharsets.UTF_8),
+                recebida.getBytes(StandardCharsets.UTF_8)
+        );
+
+        boolean bateBase64 = MessageDigest.isEqual(
+                esperadaBase64.getBytes(StandardCharsets.UTF_8),
+                recebida.getBytes(StandardCharsets.UTF_8)
+        );
+
+        return bateHex || bateBase64;
     }
 
-    private String computeHmac(String corpo, String secret) {
+    private byte[] computeHmac(byte[] corpo, String secret) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            byte[] hash = mac.doFinal(corpo.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hex = new StringBuilder(hash.length * 2);
-            for (byte b : hash) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
-        } catch (Exception e) {
-            throw new IllegalStateException("Falha ao calcular HMAC do webhook da Clicksign", e);
+            return mac.doFinal(corpo);
+        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
+            throw new IllegalStateException(
+                    "Falha ao calcular HMAC-SHA256 do webhook da Clicksign", e
+            );
         }
     }
 }
