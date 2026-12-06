@@ -78,4 +78,11 @@ public class Usuario {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "empresa_id")
     private Empresa empresa;
+
+    @Builder.Default
+    @Column(name = "tentativas_login_falhas", nullable = false)
+    private Integer tentativasLoginFalhas = 0;
+
+    @Column(name = "bloqueado_ate")
+    private LocalDateTime bloqueadoAte;
 }
