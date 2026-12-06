@@ -96,6 +96,33 @@ public class EmailService {
         send(destinatario, nomeRemetente, "Complete o seu cadastro na " + nomeRemetente, html);
     }
 
+    public void sendPasswordReset(String destinatario, String nomeCompleto, String link, long validadeMinutos) {
+        String nome = HtmlUtils.htmlEscape(nomeCompleto);
+        String empresa = HtmlUtils.htmlEscape(nomeRemetente);
+
+        String html = """
+                <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; color: #222;">
+                  <h2 style="color: #5a3e2b;">Redefinição de senha</h2>
+                  <p>Olá, %s.</p>
+                  <p>Recebemos um pedido para redefinir a senha da sua conta na <strong>%s</strong>.
+                  Clique no botão abaixo para escolher uma nova senha.</p>
+                  <p style="margin: 28px 0;">
+                    <a href="%s"
+                       style="background: #5a3e2b; color: #fff; padding: 12px 24px;
+                              text-decoration: none; border-radius: 6px; display: inline-block;">
+                      Redefinir senha
+                    </a>
+                  </p>
+                  <p style="font-size: 13px; color: #666;">
+                    O link é pessoal, vale por %d minutos e só pode ser usado uma vez.
+                    Se você não pediu a redefinição, ignore este e-mail: a sua senha continua a mesma.
+                  </p>
+                </div>
+                """.formatted(nome, empresa, link, validadeMinutos);
+
+        send(destinatario, nomeRemetente, "Redefinição de senha - " + nomeRemetente, html);
+    }
+
     public void sendNewMessageAlertToTeam(String destinatario, String nomeCliente) {
         String cliente = HtmlUtils.htmlEscape(nomeCliente);
         String link = baseUrl + "/admin/chat";
