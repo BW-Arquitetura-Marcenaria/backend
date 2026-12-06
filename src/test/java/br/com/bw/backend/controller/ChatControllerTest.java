@@ -22,4 +22,10 @@ public class ChatControllerTest {
     @MockBean private MensagemChatRepository mensagemChatRepository;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
+
+    @Test
+    void getMessages_returnsOk() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/v1/chat/mensagens"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+    }
 }

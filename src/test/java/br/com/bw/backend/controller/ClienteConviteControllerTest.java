@@ -18,4 +18,13 @@ public class ClienteConviteControllerTest {
     @MockBean private ClienteConviteService clienteConviteService;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
+
+    @Test
+    void postInvite_returnsCreated_when_valid() throws Exception {
+        // since service is mocked, posting minimal JSON should not fail mapping
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/v1/admin/funil/convites")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"nomeCompleto\":\"A B\",\"email\":\"a@b.com\"}"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isCreated());
+    }
 }

@@ -18,4 +18,10 @@ public class ConviteAdminControllerTest {
     @MockBean private ConviteAdminService conviteAdminService;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
+
+    @Test
+    void validar_returnsBadRequest_when_no_token() throws Exception {
+        mockMvc.perform(get("/v1/api/convite-admin/validar"))
+                .andExpect(status().isBadRequest());
+    }
 }

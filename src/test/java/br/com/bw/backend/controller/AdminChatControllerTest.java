@@ -18,4 +18,10 @@ public class AdminChatControllerTest {
     @MockBean private ChatService chatService;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
+
+    @Test
+    void listConversations_returnsOk() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/v1/admin/chat/conversas"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+    }
 }

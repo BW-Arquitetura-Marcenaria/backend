@@ -12,6 +12,11 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @WebMvcTest(ReferenciaController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -28,5 +33,12 @@ public class ReferenciaControllerTest {
     @Test
     void contextLoads() {
         assertNotNull(mockMvc);
+    }
+
+    @Test
+    void listAll_returnsOk() throws Exception {
+        when(referenciaService.listAll((Pageable)org.mockito.Mockito.any())).thenReturn(Page.empty());
+        mockMvc.perform(get("/v1/referencias"))
+                .andExpect(status().isOk());
     }
 }

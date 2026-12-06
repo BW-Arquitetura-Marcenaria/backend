@@ -9,6 +9,11 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.when;
+
+import br.com.bw.backend.dto.response.MinhaContaGetResponseDTO;
 
 @WebMvcTest(MinhaContaController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -22,5 +27,12 @@ public class MinhaContaControllerTest {
     @Test
     void contextLoads() {
         assertNotNull(mockMvc);
+    }
+
+    @Test
+    void getAccount_returnsOk() throws Exception {
+        when(minhaContaService.find()).thenReturn(new MinhaContaGetResponseDTO(null, null));
+        mockMvc.perform(get("/v1/minha-conta"))
+                .andExpect(status().isOk());
     }
 }

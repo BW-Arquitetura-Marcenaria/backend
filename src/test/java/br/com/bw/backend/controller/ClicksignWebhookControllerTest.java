@@ -18,4 +18,12 @@ public class ClicksignWebhookControllerTest {
     @MockBean private AssinaturaContratoService assinaturaContratoService;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
+
+    @Test
+    void postWebhook_returnsOk_when_empty() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/v1/api/webhooks/clicksign")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+    }
 }

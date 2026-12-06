@@ -18,4 +18,12 @@ public class AuthControllerTest {
     @MockBean private AuthService authService;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
+
+    @Test
+    void login_returnsUnauthorized_when_missing() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/v1/api/auth/login")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isUnauthorized());
+    }
 }

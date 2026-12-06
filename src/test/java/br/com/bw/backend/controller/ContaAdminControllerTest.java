@@ -20,4 +20,10 @@ public class ContaAdminControllerTest {
     @MockBean private EnderecoRepository enderecoRepository;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
+
+    @Test
+    void getCompany_returnsOk() throws Exception {
+        mockMvc.perform(get("/v1/admin/conta"))
+                .andExpect(status().isOk());
+    }
 }

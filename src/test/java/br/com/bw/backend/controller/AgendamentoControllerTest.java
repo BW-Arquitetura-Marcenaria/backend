@@ -18,4 +18,12 @@ public class AgendamentoControllerTest {
     @MockBean private AgendamentoService agendamentoService;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
+
+    @Test
+    void postRequest_returnsBadRequest_when_empty() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/v1/agendamentos")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isBadRequest());
+    }
 }
