@@ -1,6 +1,8 @@
 package br.com.bw.backend.service;
 
 import br.com.bw.backend.dto.request.AssinaturaSignatarioPostRequestDTO;
+import br.com.bw.backend.config.ClicksignProperties;
+import jakarta.validation.Validation;
 import br.com.bw.backend.entity.*;
 import br.com.bw.backend.entity.enums.*;
 import br.com.bw.backend.exception.ClicksignIntegrationException;
@@ -22,8 +24,10 @@ class AssinaturaContratoCoverageTest {
     private final AssinaturaSignatarioRepository signers = mock(AssinaturaSignatarioRepository.class);
     private final ProjetoService projects = mock(ProjetoService.class);
     private final ClicksignClient client = mock(ClicksignClient.class);
-    private final AssinaturaContratoService service = new AssinaturaContratoService(contracts, signers, projects, client);
-    private final AssinaturaSignatarioPostRequestDTO signer = new AssinaturaSignatarioPostRequestDTO("Name", "mail@example.com", "123", "456");
+    private final AssinaturaContratoService service = new AssinaturaContratoService(contracts, signers, projects, client,
+            Validation.buildDefaultValidatorFactory().getValidator(), new ClicksignProperties());
+    private final AssinaturaSignatarioPostRequestDTO signer = new AssinaturaSignatarioPostRequestDTO(
+            "Nome Exemplo", "mail@example.com", "52998224725", "11987654321");
 
     @Test
     void sendsAndFindsContracts() throws IOException {

@@ -5,6 +5,8 @@ import br.com.bw.backend.entity.AssinaturaSignatario;
 import br.com.bw.backend.entity.Projeto;
 import br.com.bw.backend.entity.enums.StatusAssinatura;
 import br.com.bw.backend.entity.enums.StatusSignatario;
+import br.com.bw.backend.config.ClicksignProperties;
+import jakarta.validation.Validation;
 import br.com.bw.backend.exception.BusinessValidationException;
 import br.com.bw.backend.exception.ClicksignIntegrationException;
 import br.com.bw.backend.exception.NotFoundException;
@@ -29,7 +31,8 @@ class AssinaturaContratoServiceTest {
         var projetoService = mock(ProjetoService.class);
         var click = mock(ClicksignClient.class);
 
-        AssinaturaContratoService svc = new AssinaturaContratoService(repo, signRepo, projetoService, click);
+        AssinaturaContratoService svc = new AssinaturaContratoService(repo, signRepo, projetoService, click,
+                Validation.buildDefaultValidatorFactory().getValidator(), new ClicksignProperties());
 
         // null file
         assertThrows(BusinessValidationException.class, () -> svc.sendForSignature(1, null, List.of()));
@@ -47,7 +50,8 @@ class AssinaturaContratoServiceTest {
         var projetoService = mock(ProjetoService.class);
         var click = mock(ClicksignClient.class);
 
-        AssinaturaContratoService svc = new AssinaturaContratoService(repo, signRepo, projetoService, click);
+        AssinaturaContratoService svc = new AssinaturaContratoService(repo, signRepo, projetoService, click,
+                Validation.buildDefaultValidatorFactory().getValidator(), new ClicksignProperties());
 
         AssinaturaContrato a = new AssinaturaContrato();
         a.setId(10);

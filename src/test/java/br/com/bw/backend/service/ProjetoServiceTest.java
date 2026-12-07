@@ -41,6 +41,22 @@ class ProjetoServiceTest {
     }
 
     @Test
+    void findAll_preserves_pagination_beyond_first_hundred_projects() {
+        ProjetoRepository repo = mock(ProjetoRepository.class);
+        ProjetoService svc = new ProjetoService(repo, mock(UsuarioRepository.class));
+        var page = PageRequest.of(1, 100);
+        var expected = new PageImpl<>(List.of(new Projeto()), page, 101);
+        try (var ignored = org.mockito.Mockito.mockStatic(UsuarioLogado.class)) {
+            when(UsuarioLogado.isAdmin()).thenReturn(true);
+            when(repo.findAll(page)).thenReturn(expected);
+            assertSame(expected, svc.findAll(page));
+            assertEquals(2, expected.getTotalPages());
+            assertTrue(expected.isLast());
+            verify(repo).findAll(page);
+        }
+    }
+
+    @Test
     void findById_throws_when_not_found() {
         ProjetoRepository repo = mock(ProjetoRepository.class);
         UsuarioRepository userRepo = mock(UsuarioRepository.class);
