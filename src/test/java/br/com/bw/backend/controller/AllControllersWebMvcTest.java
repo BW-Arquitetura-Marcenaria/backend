@@ -29,7 +29,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
         GoogleCalendarOAuthCallbackController.class,
         GoogleCalendarController.class,
         FunilController.class,
-        FluxoFinanceiroController.class,
         FinanceiroController.class,
         ConviteAdminController.class,
         ContaAdminController.class,
@@ -64,7 +63,6 @@ public class AllControllersWebMvcTest {
     @MockitoBean private EstadoOAuthGoogleService estadoOAuthGoogleService;
     @MockitoBean private CredenciaisGoogleCalendarService credenciaisGoogleCalendarService;
     @MockitoBean private FunilService funilService;
-    @MockitoBean private FluxoFinanceiroService fluxoFinanceiroService;
     @MockitoBean private FinanceiroService financeiroService;
     @MockitoBean private FinanceiroExcelExportService financeiroExcelExportService;
     @MockitoBean private FinanceiroExcelImportService financeiroExcelImportService;
