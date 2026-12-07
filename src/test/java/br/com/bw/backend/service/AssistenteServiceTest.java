@@ -11,6 +11,8 @@ import br.com.bw.backend.repository.LeadInstagramRepository;
 import br.com.bw.backend.repository.UsuarioRepository;
 import br.com.bw.backend.repository.ChatbotLogRepository;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,6 +22,23 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class AssistenteServiceTest {
+
+    @Test
+    void findHistory_rejects_missing_or_non_client_user() {
+        UsuarioRepository userRepo = mock(UsuarioRepository.class);
+        AssistenteService svc = new AssistenteService(userRepo, mock(LeadInstagramRepository.class),
+                mock(ChatbotLogRepository.class), mock(N8nAssistenteService.class));
+
+        when(userRepo.findById(1)).thenReturn(Optional.empty());
+        Usuario admin = new Usuario();
+        admin.setPerfil(Perfil.ADMIN);
+        when(userRepo.findById(2)).thenReturn(Optional.of(admin));
+
+        assertEquals(HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, () -> svc.findHistory(1)).getStatusCode());
+        assertEquals(HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, () -> svc.findHistory(2)).getStatusCode());
+    }
 
     @Test
     void sendMessage_saves_log_and_moves_stage() {

@@ -4,6 +4,7 @@ import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -17,6 +18,10 @@ class EmailServiceTest {
         when(mailSender.createMimeMessage()).thenReturn(mime);
 
         EmailService svc = new EmailService(mailSender);
+        ReflectionTestUtils.setField(svc, "remetente", "contato@bw.com");
+        ReflectionTestUtils.setField(svc, "nomeRemetente", "BW Arquitetura");
+        ReflectionTestUtils.setField(svc, "baseUrl", "http://localhost");
+        ReflectionTestUtils.setField(svc, "expiracaoHoras", 48);
 
         svc.sendClientInvite("a@b.com", "Nome", "http://x", 48L);
         svc.sendAdminInvite("z@x.com", "Nome", "Empresa", "tok");
@@ -32,6 +37,10 @@ class EmailServiceTest {
         doThrow(new MailException("fail"){}).when(mailSender).send(any(MimeMessage.class));
 
         EmailService svc = new EmailService(mailSender);
+        ReflectionTestUtils.setField(svc, "remetente", "contato@bw.com");
+        ReflectionTestUtils.setField(svc, "nomeRemetente", "BW Arquitetura");
+        ReflectionTestUtils.setField(svc, "baseUrl", "http://localhost");
+        ReflectionTestUtils.setField(svc, "expiracaoHoras", 48);
         assertThrows(org.springframework.web.server.ResponseStatusException.class,
                 () -> svc.sendClientInvite("a@b.com", "Nome", "http://x", 10L));
     }

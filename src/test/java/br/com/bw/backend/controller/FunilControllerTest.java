@@ -1,11 +1,12 @@
 package br.com.bw.backend.controller;
 
 import br.com.bw.backend.service.FunilService;
+import br.com.bw.backend.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -19,11 +20,12 @@ import java.util.List;
 @WebMvcTest(FunilController.class)
 @AutoConfigureMockMvc(addFilters = false)
 public class FunilControllerTest {
+    @MockitoBean private JwtService jwtService;
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean private FunilService funilService;
+    @MockitoBean private FunilService funilService;
 
     @Test
     void contextLoads() {

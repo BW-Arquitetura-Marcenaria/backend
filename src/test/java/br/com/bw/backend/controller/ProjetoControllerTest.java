@@ -1,12 +1,13 @@
 package br.com.bw.backend.controller;
 
 import br.com.bw.backend.service.ProjetoService;
-import br.com.bw.backend.service.UsuarioRepository;
+import br.com.bw.backend.security.JwtService;
+import br.com.bw.backend.mapper.ProjetoMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -19,11 +20,13 @@ import org.springframework.data.domain.Pageable;
 @WebMvcTest(ProjetoController.class)
 @AutoConfigureMockMvc(addFilters = false)
 public class ProjetoControllerTest {
+    @MockitoBean private ProjetoMapper projetoMapper;
+    @MockitoBean private JwtService jwtService;
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean private ProjetoService projetoService;
+    @MockitoBean private ProjetoService projetoService;
 
     @Test
     void contextLoads() {

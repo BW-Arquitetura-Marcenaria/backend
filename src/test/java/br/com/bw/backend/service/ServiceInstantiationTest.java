@@ -5,6 +5,7 @@ import org.mockito.Mockito;
 
 import java.lang.reflect.Constructor;
 import java.math.BigDecimal;
+import java.util.Base64;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -101,6 +102,9 @@ class ServiceInstantiationTest {
                         else if (pt == float.class) args[i] = 0f;
                         else if (pt == double.class) args[i] = 0d;
                         else args[i] = 0;
+                    } else if (pt == String.class
+                            && cls == br.com.bw.backend.service.GoogleTokenEncryptionService.class) {
+                        args[i] = Base64.getEncoder().encodeToString(new byte[32]);
                     } else if (pt == String.class) {
                         args[i] = "test";
                     } else if (pt == BigDecimal.class) {

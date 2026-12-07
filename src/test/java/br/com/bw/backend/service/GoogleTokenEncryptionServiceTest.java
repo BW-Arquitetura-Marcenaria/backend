@@ -27,6 +27,7 @@ class GoogleTokenEncryptionServiceTest {
     void constructor_invalid_key_throws() {
         String bad = "short";
         assertThrows(IllegalStateException.class, () -> new GoogleTokenEncryptionService(bad));
+        assertThrows(IllegalStateException.class, () -> new GoogleTokenEncryptionService("!!!"));
     }
 
     @Test
@@ -35,5 +36,20 @@ class GoogleTokenEncryptionServiceTest {
         String base64 = java.util.Base64.getEncoder().encodeToString(key);
         var svc = new GoogleTokenEncryptionService(base64);
         assertThrows(IllegalArgumentException.class, () -> svc.encrypt(""));
+    }
+
+    @Test
+    void decrypt_rejects_malformed_and_tampered_tokens() {
+        String base64 = java.util.Base64.getEncoder().encodeToString(new byte[32]);
+        var svc = new GoogleTokenEncryptionService(base64);
+
+        assertThrows(IllegalStateException.class, () -> svc.decrypt("not-base64!"));
+        assertThrows(IllegalStateException.class, () -> svc.decrypt(
+                java.util.Base64.getEncoder().encodeToString(new byte[12])));
+
+        byte[] ciphertext = java.util.Base64.getDecoder().decode(svc.encrypt("token"));
+        ciphertext[ciphertext.length - 1] ^= 1;
+        assertThrows(IllegalStateException.class, () -> svc.decrypt(
+                java.util.Base64.getEncoder().encodeToString(ciphertext)));
     }
 }
