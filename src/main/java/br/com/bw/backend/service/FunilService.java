@@ -98,7 +98,7 @@ public class FunilService {
 
     @Transactional
     public FunilDetalheGetResponseDTO updateStage(Integer adminId, Integer clienteId, FunilEtapaPutRequestDTO dto) {
-        if (!ETAPAS_DO_BOARD.contains(dto.etapa())) {
+        if (dto.etapa() == null || !ETAPAS_DO_BOARD.contains(dto.etapa())) {
             throw new BusinessValidationException("Etapa inválida para o funil");
         }
 

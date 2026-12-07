@@ -33,13 +33,14 @@ public class AssinaturaContratoController {
     @Operation(
             summary = "Enviar contrato de um projeto para assinatura eletrônica",
             description = "Faz o upload do arquivo do contrato (PDF) e envia para os signatários informados "
-                    + "assinarem eletronicamente via Clicksign. Apenas ADMIN pode enviar contratos.")
+                    + "assinarem eletronicamente via Clicksign. PDF de até 10 MB. Apenas ADMIN pode enviar contratos.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Contrato enviado para assinatura com sucesso"),
             @ApiResponse(responseCode = "400", description = "Arquivo ou signatários inválidos"),
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
             @ApiResponse(responseCode = "403", description = "Usuário não é administrador"),
             @ApiResponse(responseCode = "404", description = "Projeto não encontrado"),
+            @ApiResponse(responseCode = "413", description = "Limite de upload excedido"),
             @ApiResponse(responseCode = "502", description = "Falha ao se comunicar com a API da Clicksign")
     })
     public ResponseEntity<AssinaturaContratoGetResponseDTO> send(
@@ -47,7 +48,7 @@ public class AssinaturaContratoController {
             @PathVariable Integer projetoId,
             @Parameter(description = "Arquivo do contrato (PDF)", required = true)
             @RequestPart("arquivo") MultipartFile arquivo,
-            @Parameter(description = "Lista de signatários (nome, email, cpf e telefone)", required = true)
+            @Parameter(description = "Lista de signatários: nome, email, CPF opcional e telefone opcional com DDD e sem DDI", required = true)
             @RequestPart("signatarios") @Valid List<AssinaturaSignatarioPostRequestDTO> signatarios) {
 
         var assinatura = assinaturaContratoService.sendForSignature(projetoId, arquivo, signatarios);

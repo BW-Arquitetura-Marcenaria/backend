@@ -221,7 +221,7 @@ public class ClicksignClient {
         }
     }
 
-    private RestClient restClient() {
+    protected RestClient restClient() {
         return RestClient.builder()
                 .baseUrl(properties.getBaseUrl() + "/api/v3")
                 .defaultHeader(HttpHeaders.AUTHORIZATION, properties.getAccessToken())
