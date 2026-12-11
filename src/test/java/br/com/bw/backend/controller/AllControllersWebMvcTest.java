@@ -75,6 +75,7 @@ public class AllControllersWebMvcTest {
     @MockitoBean private ChatService chatService;
     @MockitoBean private CadastroService cadastroService;
     @MockitoBean private AuthService authService;
+    @MockitoBean private SenhaService senhaService;
     @MockitoBean private AssistenteService assistenteService;
     @MockitoBean private AgendamentoService agendamentoService;
     @MockitoBean private EmailService emailService;
