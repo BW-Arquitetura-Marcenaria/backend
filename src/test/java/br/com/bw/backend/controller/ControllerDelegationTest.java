@@ -5,15 +5,7 @@ import br.com.bw.backend.dto.request.AgendamentoPostRequestDTO;
 import br.com.bw.backend.entity.Agendamento;
 import br.com.bw.backend.mapper.AgendamentoMapper;
 import br.com.bw.backend.mapper.AssinaturaContratoMapper;
-import br.com.bw.backend.service.AgendamentoService;
-import br.com.bw.backend.service.AssinaturaContratoService;
-import br.com.bw.backend.service.AssistenteService;
-import br.com.bw.backend.service.AuthService;
-import br.com.bw.backend.service.CadastroService;
-import br.com.bw.backend.service.ChatLogService;
-import br.com.bw.backend.service.ClienteIntegracaoService;
-import br.com.bw.backend.service.ConviteAdminService;
-import br.com.bw.backend.service.LeadInstagramService;
+import br.com.bw.backend.service.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.Authentication;
@@ -33,7 +25,8 @@ class ControllerDelegationTest {
     @Test
     void delegatesAuthenticationAndAssistantRequests() {
         AuthService authService = mock(AuthService.class);
-        AuthController auth = new AuthController(authService);
+        SenhaService senhaService = mock(SenhaService.class);
+        AuthController auth = new AuthController(authService, senhaService);
         auth.login(null);
         verify(authService).login(null);
 
