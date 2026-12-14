@@ -1,6 +1,7 @@
 package br.com.bw.backend.controller;
 
 import br.com.bw.backend.service.AuthService;
+import br.com.bw.backend.service.SenhaService;
 import br.com.bw.backend.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ public class AuthControllerTest {
 
     @Autowired private MockMvc mockMvc;
     @MockitoBean private AuthService authService;
+    @MockitoBean private SenhaService senhaService;
 
     @Test void contextLoads() { assertNotNull(mockMvc); }
 
