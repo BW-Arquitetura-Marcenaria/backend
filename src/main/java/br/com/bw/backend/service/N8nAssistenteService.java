@@ -11,6 +11,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 
 @Service
@@ -36,8 +37,14 @@ public class N8nAssistenteService {
 
     @PostConstruct
     void init() {
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory();
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(Duration.ofSeconds(timeoutSegundos));
+
         this.restClient = RestClient.builder().requestFactory(factory).build();
     }
 

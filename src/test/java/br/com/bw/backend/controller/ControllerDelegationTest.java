@@ -14,6 +14,7 @@ import br.com.bw.backend.service.ChatLogService;
 import br.com.bw.backend.service.ClienteIntegracaoService;
 import br.com.bw.backend.service.ConviteAdminService;
 import br.com.bw.backend.service.LeadInstagramService;
+import br.com.bw.backend.service.SenhaService;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.Authentication;
@@ -33,7 +34,8 @@ class ControllerDelegationTest {
     @Test
     void delegatesAuthenticationAndAssistantRequests() {
         AuthService authService = mock(AuthService.class);
-        AuthController auth = new AuthController(authService);
+        SenhaService senhaService = mock(SenhaService.class);
+        AuthController auth = new AuthController(authService, senhaService);
         auth.login(null);
         verify(authService).login(null);
 
